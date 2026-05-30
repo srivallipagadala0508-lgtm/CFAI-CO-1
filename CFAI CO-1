@@ -1,0 +1,191 @@
+# ------------------------------------------
+# CO1 - Intelligent Agent Model
+# Drone Delivery Route Planning
+# ------------------------------------------
+
+from dataclasses import dataclass
+from typing import Dict, List, Set
+
+
+# ------------------------------------------
+# Drone State Representation
+# ------------------------------------------
+
+@dataclass
+class DroneState:
+
+    location: str
+    battery: int
+    package_loaded: bool
+
+
+# ------------------------------------------
+# Drone Delivery Agent
+# ------------------------------------------
+
+class DroneDeliveryAgent:
+
+    def __init__(self):
+
+        # PEAS Model
+        self.peas: Dict[str, List[str]] = {
+
+            "Performance": [
+                "Deliver package safely",
+                "Use minimum battery",
+                "Avoid blocked zones"
+            ],
+
+            "Environment": [
+                "Warehouse",
+                "Delivery zones",
+                "Obstacles",
+                "Customer location"
+            ],
+
+            "Actuators": [
+                "Move drone",
+                "Change route",
+                "Drop package"
+            ],
+
+            "Sensors": [
+                "GPS sensor",
+                "Battery sensor",
+                "Obstacle sensor"
+            ]
+        }
+
+        # Graph Representation
+        # Location -> Connected locations
+        self.delivery_graph: Dict[str, List[str]] = {
+
+            "Warehouse": [
+                "ZoneA",
+                "ZoneB"
+            ],
+
+            "ZoneA": [
+                "ZoneC"
+            ],
+
+            "ZoneB": [
+                "ZoneD"
+            ],
+
+            "ZoneC": [
+                "Customer"
+            ],
+
+            "ZoneD": [
+                "Customer"
+            ],
+
+            "Customer": []
+        }
+
+        self.visited: Set[str] = set()
+
+    # --------------------------------------
+    # Display PEAS Model
+    # --------------------------------------
+
+    def display_peas(self):
+
+        print("\n--------------------------------")
+        print("PEAS MODEL")
+        print("--------------------------------\n")
+
+        for category, items in self.peas.items():
+
+            print(category + ":")
+
+            for item in items:
+                print(f" - {item}")
+
+            print()
+
+    # --------------------------------------
+    # Display Graph Representation
+    # --------------------------------------
+
+    def display_graph(self):
+
+        print("--------------------------------")
+        print("GRAPH REPRESENTATION")
+        print("--------------------------------\n")
+
+        for location, neighbours in self.delivery_graph.items():
+
+            print(f"{location}  -->  {neighbours}")
+
+        print()
+
+    # --------------------------------------
+    # Three Step Trace Logging
+    # --------------------------------------
+
+    def trace_delivery(self, drone: DroneState):
+
+        route = [
+            "Warehouse",
+            "ZoneA",
+            "ZoneC",
+            "Customer"
+        ]
+
+        print("--------------------------------")
+        print("THREE STEP TRACE LOG")
+        print("--------------------------------\n")
+
+        for step in range(3):
+
+            current = route[step]
+            next_location = route[step + 1]
+
+            self.visited.add(current)
+
+            print(f"STEP {step + 1}")
+            print(f"Current Location : {current}")
+            print(f"Next Location    : {next_location}")
+            print(f"Battery Before   : {drone.battery}%")
+
+            drone.location = next_location
+            drone.battery -= 10
+
+            print(f"Drone Moved To   : {drone.location}")
+            print(f"Battery After    : {drone.battery}%")
+            print(f"Visited Nodes    : {self.visited}\n")
+
+        if drone.location == "Customer":
+            print("Package Delivered Successfully!")
+
+        else:
+            print("Drone is still moving towards the customer.")
+
+
+# ------------------------------------------
+# Main Program
+# ------------------------------------------
+
+drone = DroneState(
+
+    location="Warehouse",
+
+    battery=100,
+
+    package_loaded=True
+)
+
+agent = DroneDeliveryAgent()
+
+agent.display_peas()
+
+agent.display_graph()
+
+agent.trace_delivery(drone)
+
+print("--------------------------------")
+print("Final Drone State:")
+print(drone)
+print("--------------------------------")
